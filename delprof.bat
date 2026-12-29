@@ -1,6 +1,10 @@
 echo off
 cd \windows\system32
 cls
+
+::perfis preservados: nomes separados por espaco, sem diferenciar maiusculas
+set "PRESERVAR=Public Defaultuser0 sdrds"
+
 ::usuario aa
 reg query "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\S-1-5-21-1584636376-2845744721-3618007180-1000" /v ProfileImagePath >%tmp%\f.txt
 find /i "c:\users\aa" %tmp%\f.txt
@@ -36,17 +40,17 @@ exit
 cd \windows\system32
 
 reg query "%var%" /v ProfileImagePath >%tmp%\g.txt
+findstr /i /l "%PRESERVAR%" %tmp%\g.txt >nul
+if %errorlevel% == 0 exit /b
 find /i "c:\users\8" %tmp%\g.txt
 if %errorlevel% == 0 ( reg delete "%var%" /f )
 exit /b
 
 :remove_pastas
 dir c:\users\ /b | find /i "8">%tmp%\4.txt
-findstr /i /v "Public" %tmp%\4.txt >%tmp%\5.txt
-findstr /i /v "Defaultuser0" %tmp%\5.txt >%tmp%\6.txt
-findstr /i /v "sdrds" %tmp%\6.txt >%tmp%\7.txt
+findstr /i /v /l "%PRESERVAR%" %tmp%\4.txt >%tmp%\5.txt
 
-for /f "delims=" %%i in (%tmp%\7.txt) do (
+for /f "delims=" %%i in (%tmp%\5.txt) do (
 rmdir "c:\users\%%i" /s /q
 if exist "c:\users\%%i" ( echo ERRO: nao foi possivel remover %%i ) else ( echo removido: %%i )
 
